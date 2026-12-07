@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>德國瑞士20天・動畫景點地圖</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#0e1a2e;color:#eaf2ff}
+header{padding:18px 14px 6px;text-align:center}h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:13px;opacity:.7}
+.l1{display:flex;gap:10px;justify-content:center;padding:10px;position:sticky;top:0;background:#0e1a2e;z-index:5}
+.l1 button{flex:1;max-width:220px;padding:12px;font-size:17px;border:2px solid #3b6ea5;border-radius:12px;background:#16294a;color:#eaf2ff;cursor:pointer}
+.l1 button.on{background:#2f8cff;border-color:#9fd0ff;font-weight:700}
+#l2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:10px;max-width:1200px;margin:auto}
+.c{text-align:left;background:#16294a;border:1px solid #2c4a78;border-radius:12px;padding:10px;color:#eaf2ff;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:3px}
+.c:hover{border-color:#9fd0ff;background:#1b3560}.c b{font-size:13px;color:#ffd75e}.c small{font-size:13px;color:#9fd0ff}.c span{font-size:12px;opacity:.85;line-height:1.35}
+#m{position:fixed;inset:0;background:rgba(5,10,20,.88);display:none;overflow:auto;z-index:20}#m.on{display:block}
+.box{max-width:900px;margin:0 auto;padding:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top b{color:#ffd75e;font-size:14px}.x{background:#d33;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:15px;cursor:pointer}
+canvas{width:100%;border-radius:14px;margin-top:8px;background:#000;display:block}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.t{padding:8px 12px;border-radius:20px;border:1px solid #3b6ea5;background:#16294a;color:#eaf2ff;cursor:pointer;font:inherit;font-size:14px}
+.t.on{background:#2f8cff;border-color:#9fd0ff}.nm h3{margin:4px 0;font-size:20px}.nm p{margin:2px 0;opacity:.9;font-size:14px}
+.bt{display:block;width:100%;max-width:420px;margin:12px auto;padding:12px;text-align:center;font:inherit;font-size:16px;border:2px solid #9fd0ff;border-radius:12px;background:#2f8cff;color:#fff;cursor:pointer;text-decoration:none}
+#mu{position:fixed;right:14px;bottom:14px;z-index:30;width:50px;height:50px;border-radius:50%;border:2px solid #9fd0ff;background:#2f8cff;font-size:22px;cursor:pointer}
+iframe{width:100%;height:360px;border:0;border-radius:14px;margin-top:8px;background:#223}a{color:#9fd0ff}
+</style></head><body>
+<header><h1>🏔️ 德國・瑞士・義大利 20天動畫景點地圖</h1><p>2027/1/27–2/15・先選第一層，再選日期／住宿，跳出動畫模型與 Google 地圖</p></header>
+<div class="l1"><button id="b1" class="on" onclick="mode('day')">每日行程</button><button id="b2" onclick="mode('stay')">住宿點</button></div>
+<button id="mu" onclick="toggleMu()" title="音樂開關">🎵</button>
+<div id="l2"></div>
+<div style="text-align:center;padding:16px"><button class="bt" onclick="scrollTo({top:0,behavior:'smooth'})">⬆️ 回到最上層</button></div>
+<div id="m"><div class="box"><div class="top"><b id="ti"></b></div>
+<canvas id="cv" width="800" height="440"></canvas><div class="ch" id="ch"></div><div class="nm" id="nm"></div>
+<iframe id="mp" loading="lazy" allowfullscreen></iframe><a id="gm" class="bt" target="_blank" rel="noopener">🗺️ 地圖若未顯示，點此在 Google 地圖開啟</a><button class="bt" onclick="closeM()">🏠 回到主選單</button></div></div>
+<script>
+const $=s=>document.querySelector(s),S=(ty,s,q,n)=>{const a=s.split('|');return{ty,zh:a[0],en:a[1],de:a[2],q,n}};
+const D=[
+["搭機離境（台中→桃園→長榮BR071，23:25起飛）",[S('city','台中住家接駁|Shuttle from Taichung|Shuttle ab Taichung','Taichung Taiwan'),S('plane','桃園機場第二航站|Taoyuan Airport Terminal 2|Flughafen Taoyuan Terminal 2','Taoyuan International Airport Terminal 2','n'),S('plane','長榮BR071夜航|EVA Air BR071 Night Flight|EVA Air BR071 Nachtflug','Taoyuan International Airport','n')]],
+["慕尼黑機場→市區觀光",[S('tower','新市政廳與木偶報時鐘|New Town Hall & Glockenspiel|Neues Rathaus & Glockenspiel','Neues Rathaus Marienplatz Munich'),S('palace','慕尼黑王宮|Munich Residence|Münchner Residenz','Munich Residenz'),S('park','英國花園|English Garden|Englischer Garten','Englischer Garten Munich')]],
+["慕尼黑市區及近郊",[S('park','奧林匹克公園|Olympic Park|Olympiapark','Olympiapark Munich'),S('palace','寧芬堡宮|Nymphenburg Palace|Schloss Nymphenburg','Schloss Nymphenburg Munich'),S('city','德意志博物館|Deutsches Museum|Deutsches Museum','Deutsches Museum Munich')]],
+["國王湖行程",[S('city','慕尼黑中央車站|Munich Central Station|München Hauptbahnhof','München Hauptbahnhof'),S('lake','國王湖遊船|Königssee Boat Tour|Königssee Schifffahrt','Königssee Berchtesgaden'),S('palace','施萊斯海姆宮|Schleissheim Palace|Schloss Schleißheim','Schloss Schleißheim')]],
+["慕尼黑→聖加侖→琉森",[S('palace','聖加侖修道院圖書館|Abbey Library of St. Gallen|Stiftsbibliothek St. Gallen','Stiftsbibliothek St. Gallen'),S('train','阿爾卑斯山麓快車|Voralpen Express|Voralpen-Express','St. Gallen railway station'),S('lake','琉森市區與卡貝爾橋|Lucerne Old Town & Chapel Bridge|Altstadt Luzern & Kapellbrücke','Kapellbrücke Luzern')]],
+["琉森→瑞吉山・Stoos",[S('peak','瑞吉山|Rigi Kulm|Rigi Kulm','Rigi Kulm'),S('lake','琉森湖渡輪（菲茲瑙）|Lake Lucerne Ferry to Vitznau|Vierwaldstättersee-Schifffahrt nach Vitznau','Vitznau pier'),S('train','Stoos 特殊纜車|Stoosbahn|Stoosbahn','Stoosbahn Schwyz')]],
+["蘇黎世→萊茵瀑布→施泰因",[S('falls','萊茵瀑布|Rhine Falls|Rheinfall','Rheinfall Neuhausen'),S('village','施泰因・濕壁畫老城|Stein am Rhein|Stein am Rhein','Stein am Rhein'),S('village','蘇黎世林登霍夫山|Lindenhof Zurich|Lindenhof Zürich','Lindenhof Zürich')]],
+["琉森→鐵力士山",[S('cave','鐵力士山冰洞|Titlis Glacier Cave|Titlis Gletschergrotte','Titlis Glacier Cave Engelberg'),S('lake','特呂布湖雪地活動|Lake Trübsee|Trübsee','Trübsee Engelberg'),S('peak','鐵力士懸崖步道|Titlis Cliff Walk|Titlis Cliff Walk','Titlis Cliff Walk')]],
+["琉森→因特拉肯（湖景之路）",[S('lake','龍疆湖|Lake Lungern|Lungerersee','Lungerersee'),S('lake','布里恩茲湖|Lake Brienz|Brienzersee','Brienz Switzerland'),S('lake','伊瑟爾特瓦爾德|Iseltwald|Iseltwald','Iseltwald')]],
+["因特拉肯→少女峰",[S('peak','少女峰觀景台|Jungfraujoch|Jungfraujoch','Jungfraujoch'),S('train','艾格快線纜車|Eiger Express|Eiger Express','Eiger Express Grindelwald Terminal'),S('falls','盧達本納瀑布|Lauterbrunnen Waterfalls|Lauterbrunnen Wasserfälle','Staubbachfall Lauterbrunnen')]],
+["因特拉肯→First 雪地活動",[S('peak','First 山|First Grindelwald|First Grindelwald','Grindelwald First'),S('village','雪地活動|Snow Activities|Schneeaktivitäten','Grindelwald First Snow Park'),S('village','格林德瓦|Grindelwald|Grindelwald','Grindelwald')]],
+["施皮茨→圖恩→伯恩",[S('tower','伯恩時鐘塔與老城噴泉|Bern Clock Tower|Zytglogge Bern','Zytglogge Bern'),S('park','伯恩熊公園|Bear Park|Bärenpark Bern','Bärenpark Bern'),S('palace','圖恩城堡|Thun Castle|Schloss Thun','Schloss Thun')]],
+["因特拉肯→策馬特",[S('cave','貝亞圖斯洞|St. Beatus Caves|Beatushöhlen','Beatushöhlen Sundlauenen'),S('lake','施皮茨|Spiez|Spiez','Spiez Switzerland'),S('village','策馬特小鎮|Zermatt Village|Zermatt','Zermatt')]],
+["策馬特→戈爾內格拉特",[S('peak','戈爾內格拉特觀景台|Gornergrat|Gornergrat','Gornergrat'),S('train','戈爾內格拉特鐵路|Gornergrat Railway|Gornergratbahn','Gornergratbahn Zermatt'),S('peak','馬特洪峰|Matterhorn|Matterhorn','Matterhorn')]],
+["策馬特→馬特洪峰冰川天堂",[S('peak','馬特洪峰冰川天堂|Matterhorn Glacier Paradise|Matterhorn Glacier Paradise','Matterhorn Glacier Paradise'),S('cave','冰川宮冰洞|Glacier Palace|Gletscherpalast','Matterhorn Glacier Paradise Glacier Palace'),S('village','策馬特市區|Zermatt Town|Zermatt Dorf','Zermatt')]],
+["策馬特→盧加諾（冰河列車）",[S('train','冰河列車|Glacier Express|Glacier Express','Glacier Express Zermatt'),S('village','安德瑪特|Andermatt|Andermatt','Andermatt'),S('lake','帕拉迪索|Paradiso Lugano|Paradiso Lugano','Paradiso Lugano')]],
+["盧加諾市區觀光",[S('lake','盧加諾湖|Lake Lugano|Luganersee','Lake Lugano'),S('peak','聖喬治山|Monte San Giorgio|Monte San Giorgio','Monte San Giorgio'),S('village','盧加諾市區|Lugano Old Town|Altstadt Lugano','Lugano city center')]],
+["帕拉迪索→米蘭機場",[S('tower','米蘭大教堂|Milan Cathedral|Mailänder Dom','Duomo di Milano'),S('city','米蘭中央車站|Milano Centrale|Mailand Centrale','Milano Centrale'),S('plane','馬爾彭薩機場|Malpensa Airport|Flughafen Mailand-Malpensa','Milan Malpensa Airport')]],
+["搭機離境（長榮BR096）",[S('plane','馬爾彭薩機場第一航站|Malpensa Terminal 1|Terminal 1 Malpensa','Malpensa Airport Terminal 1'),S('plane','長榮BR096|EVA Air BR096|EVA Air BR096','Milan Malpensa Airport','n'),S('plane','夜間返航|Flight Home|Rückflug','Taoyuan International Airport','n')]],
+["搭機入境→回台中",[S('plane','桃園機場第二航站|Taoyuan Airport Terminal 2|Flughafen Taoyuan Terminal 2','Taoyuan International Airport Terminal 2'),S('city','接駁車|Shuttle Bus|Shuttlebus','Taoyuan International Airport'),S('village','台中住家|Home in Taichung|Zuhause in Taichung','Taichung Taiwan')]]];
+const ST=[[2,'Hampton By Hilton Munich City West','慕尼黑 Munich','Munich',3,'含早餐','city','超市參考：REWE、EDEKA、ALDI'],
+[5,'Waldstaetterhof Swiss Quality','琉森 Luzern','Luzern',4,'不含早餐','alp','超市參考：Coop、Migros'],
+[9,'Apartment Alpegloggli - GRIWA RENT AG, Rugenparkstrasse 19','因特拉肯 Interlaken','Interlaken',4,'不含早餐','alp','超市參考：Coop、Migros'],
+[13,'Alpenblick Zermatt','策馬特 Zermatt','Zermatt',3,'含早餐','peak','超市參考：Coop、Migros'],
+[16,'Hotel Admiral Lugano','盧加諾 Lugano','Lugano',2,'含早餐','alp','超市參考：Coop、Migros'],
+[18,'Hotel near Malpensa Airport（待訂機場飯店）','米蘭馬爾彭薩機場 Milan Malpensa','Milan Malpensa Airport',1,'待訂','city','超市參考：Carrefour、Esselunga']];
+const LU=n=>n<=8?'臘月'+'廿一廿二廿三廿四廿五廿六廿七廿八'.substr((n-1)*2,2):n==9?'臘月廿九（小年夜）':n==10?'臘月三十（除夕）':'正月初'+'一二三四五六七八九十'[n-11];
+const dinfo=n=>{const d=new Date(2027,0,26+n);return`D${n}｜${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）｜農曆${LU(n)}`};
+let md='day',st=null,sc=null,run=false,T=0;
+function mode(m){md=m;$('#b1').className=m=='day'?'on':'';$('#b2').className=m=='stay'?'on':'';list()}
+function list(){$('#l2').innerHTML=md=='day'?D.map((d,i)=>`<button class="c" onclick="op(${i})"><b>${dinfo(i+1)}</b><small>${d[0]}</small>${d[1].map(s=>`<span>📍${s.zh}｜${s.en}｜${s.de}</span>`).join('')}</button>`).join(''):ST.map((s,i)=>`<button class="c" onclick="op(${i})"><b>${dinfo(s[0])}</b><small>${s[2]}・${s[4]}晚・${s[5]}</small><span>🏨 ${s[1]}</span></button>`).join('')}
+function op(i){st={i,j:0};$('#m').className='on';$('#m').scrollTop=0;show();if(!run){run=true;frame()}}
+function closeM(){$('#m').className='';run=false;$('#mp').src='about:blank';scrollTo(0,0)}
+document.onkeydown=e=>{if(e.key=='Escape')closeM()};
+function show(){const{i,j}=st;let ch,nm,q;
+if(md=='day'){const d=D[i],s=d[1][j];$('#ti').textContent=dinfo(i+1);ch=d[1].map((x,k)=>[x.zh,k]);nm=`<h3>${s.zh}</h3><p>🇬🇧 ${s.en}</p><p>🇩🇪 ${s.de}</p><p>${d[0]}</p>`;q=s.q;sc={ty:s.ty,n:s.n}}
+else{const s=ST[i];$('#ti').textContent=dinfo(s[0]);ch=[['🏨 住宿點',0],['🍽️ 附近餐廳',1],['🛒 附近超市',2]];const b=s[1]+' '+s[3];q=[b,'restaurants near '+b,'supermarket near '+b][j];nm=`<h3>${s[1]}</h3><p>${s[2]}・${s[4]}晚（D${s[0]}入住→D${s[0]+s[4]}退房）・${s[5]}</p><p>${s[7]}</p>`;sc={ty:'stay',bk:s[6]}}
+$('#ch').innerHTML=ch.map(c=>`<button class="t ${c[1]==j?'on':''}" onclick="st.j=${c[1]};show()">${c[0]}</button>`).join('');$('#nm').innerHTML=nm;
+$('#mp').src='https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=15&hl=zh-TW&output=embed';$('#gm').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
+/* ---------- animation ---------- */
+const g=$('#cv').getContext('2d'),gy=340,fl=[];for(let i=0;i<90;i++)fl.push([Math.random()*800,Math.random()*440,1+Math.random()*2,.3+Math.random()]);
+const poly=(p,c)=>{g.fillStyle=c;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill()},rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},circ=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()},ell=(x,y,a,b,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
+const mtn=(x,b,w,h,c)=>{poly([[x-w/2,b],[x,b-h],[x+w/2,b]],c);poly([[x-w*.15,b-h*.7],[x,b-h],[x+w*.15,b-h*.7],[x+w*.06,b-h*.64],[x,b-h*.72],[x-w*.07,b-h*.65]],'#fff')};
+const cloud=(x,y,s)=>{g.fillStyle='rgba(255,255,255,.85)';[[0,0,20],[22,-8,24],[46,0,18],[24,6,22]].forEach(c=>{g.beginPath();g.arc(x+c[0]*s,y+c[1]*s,c[2]*s,0,7);g.fill()})};
+const pine=(x,y,s)=>{rect(x-2*s,y-8*s,4*s,8*s,'#5a3b22');for(let i=0;i<3;i++){const w=(22-i*5)*s,yy=y-8*s-i*14*s;poly([[x-w,yy],[x,yy-22*s],[x+w,yy]],'#1f5a3a');poly([[x-w*.5,yy-11*s],[x,yy-22*s],[x+w*.5,yy-11*s]],'#fff')}};
+const man=(x,y,c)=>{const b=Math.sin(T*.2+x)*1.5;circ(x,y-15+b,3.5,'#f2c9a0');rect(x-4,y-12+b,8,12,c)};
+const walk=(y,n)=>{for(let i=0;i<n;i++)man(((T*(.4+i*.13)+i*130)%900)-50,y+i%2*8,['#d33','#3a7','#36c','#e90','#a4c'][i%5])};
+const house=(x,b,w,h,c)=>{rect(x,b-h,w,h,c);const r=[[x-6,b-h],[x+w/2,b-h-w*.35],[x+w+6,b-h]];poly(r,'#6b3f2a');poly([r[0],r[1],r[2],[x+w+2,b-h+4],[x+w/2,b-h-w*.35+8],[x-2,b-h+4]],'#fff');[.2,.6].forEach(k=>rect(x+w*k,b-h*.7,w*.2,h*.25,'#ffd75e'))};
+const gnd=c=>{rect(0,gy,800,100,c||'#eaf2fa')};
+function sky(n){const r=g.createLinearGradient(0,0,0,gy);if(n){r.addColorStop(0,'#050b24');r.addColorStop(1,'#2a3a7a')}else{r.addColorStop(0,'#4aa3e8');r.addColorStop(1,'#cfe9fb')}g.fillStyle=r;g.fillRect(0,0,800,440);
+if(n){fl.slice(0,40).forEach((f,i)=>circ(f[0],f[1]*.55,1+(Math.sin(T*.05+i)+1)/2,'#fff'));circ(680,80,28,'#fff6c8');circ(692,74,24,'#16215a')}
+else{circ(660,80,60+Math.sin(T*.04)*4,'rgba(255,230,120,.3)');circ(660,80,34,'#ffe27a')}
+for(let i=0;i<4;i++)cloud(((T*.2+i*260)%1000)-120,60+i*34,.8+i*.1)}
+function birds(){g.strokeStyle='#333';g.lineWidth=2;for(let i=0;i<3;i++){const x=((T*1.2+i*160)%900)-50,y=70+i*28+Math.sin(T*.05+i)*8,w=Math.sin(T*.25+i)*5;g.beginPath();g.moveTo(x-9,y+w);g.quadraticCurveTo(x-4,y-6,x,y);g.quadraticCurveTo(x+4,y-6,x+9,y+w);g.stroke()}}
+function snow(){g.fillStyle='rgba(255,255,255,.9)';fl.forEach(f=>{f[1]+=f[3]*1.2;f[0]+=Math.sin(T*.02+f[2])*.4;if(f[1]>440)f[1]=-5;g.beginPath();g.arc(f[0],f[1],f[2]*.7,0,7);g.fill()})}
+const BK={
+city(){for(let i=0;i<14;i++){const h=70+(i*53%110),x=i*60-10;rect(x,gy-h,50,h,['#6c7a96','#7d8aa6','#5b6985'][i%3]);rect(x,gy-h,50,5,'#fff');for(let r=0;r<h/18-1;r++)for(let c=0;c<3;c++)if((i*7+r*3+c*5+(T>>6))%4)rect(x+7+c*14,gy-h+10+r*18,8,10,'#ffe38a')}},
+alp(){mtn(150,gy,420,230,'#6f83a3');mtn(450,gy,500,290,'#5d7194');mtn(700,gy,380,210,'#7b8fae')},
+peak(){mtn(120,gy,340,170,'#7b8fae');mtn(700,gy,360,200,'#7b8fae');poly([[200,gy],[410,gy-300],[620,gy]],'#586177');poly([[410,gy-300],[440,gy-235],[425,gy-225],[445,gy-190],[400,gy-205],[380,gy-170],[372,gy-215],[392,gy-240]],'#fff')}};
+const DR={
+plane(){rect(40,gy-60,220,60,'#9fb3c8');for(let i=0;i<8;i++)rect(52+i*26,gy-45,16,16,'#ffe38a');rect(150,gy-110,8,50,'#789');circ(154,gy-114,6,'#f55');rect(0,gy,800,100,'#3b4252');for(let i=0;i<10;i++)rect(((i*90-T*3)%900+900)%900-50,gy+40,50,5,'#ddd');
+const x=((T*2.2)%1100)-150,y=190-x*.08;g.save();g.translate(x,y);g.rotate(-.12);ell(0,0,60,10,'#fff');poly([[-52,-2],[-70,-26],[-58,-26],[-36,-2]],'#fff');poly([[-8,2],[-30,26],[-14,26],[14,2]],'#dde');rect(-30,-3,70,3,'#0a7a4b');for(let i=0;i<8;i++)circ(-24+i*8,-4,1.8,'#58a');g.restore();for(let i=0;i<6;i++)circ(x-70-i*14,y+8+i*1.2,3+i,`rgba(255,255,255,${.5-i*.07})`)},
+city(){BK.city();gnd();rect(0,gy,800,100,'#4a5060');for(let i=0;i<10;i++)rect(((i*90-T*2)%900+900)%900-50,gy+46,50,4,'#ddd');const x=((T*2)%1000)-100;rect(x,gy+14,90,34,'#e8503a');for(let i=0;i<4;i++)rect(x+8+i*20,gy+20,14,12,'#bfe2ff');[x+18,x+70].forEach(w=>circ(w,gy+48,7,'#222'));rect(0,gy+55,800,45,'#dfe8f2');walk(gy+85,5)},
+tower(){g.globalAlpha=.55;BK.city();g.globalAlpha=1;gnd();rect(360,gy-250,80,250,'#b9a98c');rect(360,gy-250,80,6,'#fff');poly([[350,gy-250],[400,gy-340],[450,gy-250]],'#3f8f7a');poly([[390,gy-340],[400,gy-395],[410,gy-340]],'#3f8f7a');[345,455].forEach(x=>{rect(x-12,gy-170,24,170,'#a99978');poly([[x-16,gy-170],[x,gy-225],[x+16,gy-170]],'#3f8f7a')});circ(400,gy-205,26,'#fff');circ(400,gy-205,23,'#f6efd8');for(let i=0;i<12;i++){const a=i*Math.PI/6;rect(400+Math.cos(a)*19-1,gy-205+Math.sin(a)*19-1,2,2,'#333')}
+g.strokeStyle='#222';[[T*.03,18,3],[T*.003,12,4]].forEach(h=>{g.lineWidth=h[2];g.beginPath();g.moveTo(400,gy-205);g.lineTo(400+Math.sin(h[0])*h[1],gy-205-Math.cos(h[0])*h[1]);g.stroke()});rect(372,gy-140,56,40,'#8d7c60');for(let i=0;i<5;i++){const x=378+i*10+Math.sin(T*.1+i)*3;rect(x,gy-132,6,14,['#d33','#36c','#fc0','#3a7','#a4c'][i]);circ(x+3,gy-136,3,'#f2c9a0')}rect(390,gy-50,20,50,'#4a3b2a');walk(gy+35,8)},
+palace(){gnd();rect(140,gy-80,520,80,'#efe0b0');rect(300,gy-120,200,120,'#f3e7bf');poly([[300,gy-120],[400,gy-185],[500,gy-120]],'#3f8f7a');circ(400,gy-190,10,'#d4af37');rect(398,gy-235,3,45,'#555');poly([[401,gy-235],[423,gy-229+Math.sin(T*.15)*3],[401,gy-221]],'#d33');for(let i=0;i<14;i++){const x=150+i*37;if(x>290&&x<500)continue;rect(x,gy-60,14,22,'#4b6a8c');rect(x,gy-64,14,4,'#fff')}for(let i=0;i<5;i++)rect(310+i*38,gy-100,16,28,'#4b6a8c');rect(385,gy-45,30,45,'#6b4a2b');ell(400,gy+45,70,12,'#9ab');for(let i=0;i<7;i++){const a=(T*.03+i/7)%1;circ(400+(i-3)*9,gy+45-34*Math.sin(a*Math.PI),2.2,'#8cf')}[60,740].forEach(x=>pine(x,gy+25,1.4));[190,610].forEach(x=>pine(x,gy+55,1));walk(gy+85,4)},
+park(){gnd('#e4eef7');for(let i=0;i<9;i++)pine(30+i*95,gy-5+(i%3)*8,1+(i%2)*.4);rect(618,gy-250,8,250,'#7b8794');ell(622,gy-190,34,8,'#9aa7b5');rect(612,gy-262,20,14,'#9aa7b5');ell(300,gy+65,200,34,'#5aa9d6');for(let i=0;i<3;i++){const x=300+Math.sin(T*.01+i*2)*130,y=gy+58+i*8;ell(x,y,9,5,'#fff');circ(x+7,y-5,3,'#fff');rect(x+9,y-6,4,2,'#f90')}const bx=((T*.5)%900)-50;ell(bx,gy+92,26,13,'#7a4a2a');circ(bx+24,gy+85,9,'#7a4a2a');for(let i=0;i<4;i++)rect(bx-18+i*12,gy+98,5,12+Math.sin(T*.2+i*2)*3,'#5e3a20');walk(gy+30,4)},
+lake(){BK.alp();const w=g.createLinearGradient(0,gy-40,0,440);w.addColorStop(0,'#3a9fc8');w.addColorStop(1,'#1d5e86');rect(0,gy-40,800,140,w);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;for(let i=0;i<18;i++){const y=gy-30+i*6,x=((i*97+T*(.3+i*.03))%800);g.beginPath();g.moveTo(x-30,y);g.quadraticCurveTo(x,y-4,x+30,y);g.stroke()}const bx=((T*.8)%1000)-100,by=gy+25;poly([[bx,by],[bx+110,by],[bx+95,by+20],[bx+12,by+20]],'#f4f4f4');rect(bx+25,by-18,50,18,'#e8503a');rect(bx+30,by-12,40,8,'#bfe2ff');rect(bx+55,by-30,6,12,'#555');ell(bx-20,by+20,30,4,'rgba(255,255,255,.4)');for(let i=0;i<2;i++){const x=300+i*160+Math.sin(T*.02+i)*40,y=gy+60+i*10;ell(x,y,12,6,'#fff');circ(x+10,y-9,3,'#fff');rect(x+12,y-11,5,2,'#f90')}poly([[0,gy+20],[170,gy+70],[0,440]],'#eaf2fa');poly([[800,gy+10],[640,gy+75],[800,440]],'#eaf2fa');pine(40,gy+70,1.5);pine(100,gy+85,1.2);house(700,gy+80,60,40,'#b07a4a');pine(670,gy+95,1.1)},
+peak(){BK.peak();gnd();[[70,gy+35],[140,gy+45],[640,gy+40],[730,gy+30]].forEach(p=>pine(p[0],p[1],1.2));g.strokeStyle='#333';g.lineWidth=1.5;g.beginPath();g.moveTo(90,gy+8);g.lineTo(385,gy-250);g.stroke();rect(80,gy,24,16,'#777');const p=(Math.sin(T*.012)+1)/2,x=90+295*p,y=gy+8-258*p;rect(x-10,y+4,20,14,'#d3202f');rect(x-6,y+7,12,6,'#bfe2ff');g.beginPath();g.moveTo(x,y+4);g.lineTo(x,y);g.stroke();for(let i=0;i<2;i++){const k=((T*.01+i*.5)%1),sx=520+k*140+Math.sin(k*20)*14,sy=gy-120+k*110;circ(sx,sy,3,'#e33');rect(sx-5,sy+3,10,2,'#222')}walk(gy+80,3)},
+train(){BK.alp();gnd();for(let i=0;i<14;i++)pine(i*60+20,gy+30+(i%3)*10,1.1);rect(40,gy-110,720,10,'#444');g.strokeStyle='#b8b0a0';g.lineWidth=8;for(let i=0;i<6;i++){const x=100+i*110;rect(x,gy-100,12,100,'#b8b0a0');g.beginPath();g.arc(x+61,gy-100,49,0,Math.PI);g.stroke()}const x=((T*2.5)%1100)-300;for(let k=0;k<5;k++){const cx=x-k*62;rect(cx,gy-138,56,28,'#d3202f');rect(cx,gy-126,56,3,'#fff');for(let w=0;w<3;w++)rect(cx+6+w*16,gy-134,11,9,'#bfe2ff');circ(cx+12,gy-108,4,'#222');circ(cx+44,gy-108,4,'#222')}},
+falls(){gnd('#dfe9f2');poly([[0,gy+10],[0,120],[300,120],[322,gy+10]],'#5b5a58');poly([[800,gy+10],[800,120],[500,120],[478,gy+10]],'#5b5a58');rect(0,110,300,12,'#fff');rect(500,110,300,12,'#fff');rect(40,60,40,50,'#a89a82');poly([[34,60],[60,30],[86,60]],'#a34a3a');rect(322,125,156,gy-115,'#cfe9ff');for(let i=0;i<14;i++)rect(326+i*11,125+((T*4+i*37)%200),3,45,'rgba(255,255,255,.95)');ell(400,gy+30,150,28,'#8fd0ee');['#f55','#fa4','#ee5','#5c5','#59f'].forEach((c,i)=>{g.strokeStyle=c;g.globalAlpha=.4;g.lineWidth=5;g.beginPath();g.arc(400,gy+40,120+i*5,Math.PI*1.1,Math.PI*1.9);g.stroke()});g.globalAlpha=1;for(let i=0;i<8;i++)circ(400+Math.sin(T*.03+i)*70,gy+10-((T*.5+i*20)%70),18+i*2,'rgba(255,255,255,.28)');pine(60,gy+30,1.3);pine(740,gy+30,1.3);walk(gy+75,3)},
+cave(){const r=g.createLinearGradient(0,0,0,440);r.addColorStop(0,'#0b2a52');r.addColorStop(1,'#4fb4e6');g.fillStyle=r;g.fillRect(0,0,800,440);poly([[0,0],[800,0],[800,70],[600,110],[400,60],[200,110],[0,70]],'#1c5d94');poly([[360,0],[440,0],[620,440],[180,440]],'rgba(200,240,255,.12)');for(let i=0;i<16;i++){const x=i*52+10,h=30+(i*37%50);poly([[x,75],[x+16,75],[x+8,75+h]],'#bfe9ff')}rect(0,370,800,70,'#a8dcf5');for(let i=0;i<12;i++){const x=i*70+20,h=25+(i*29%40);poly([[x,375],[x+18,375],[x+9,375-h]],'#e8f8ff')}fl.slice(0,40).forEach((f,i)=>{const a=(Math.sin(T*.05+i*3)+1)/2;circ(f[0],40+f[1]*.8,1+a*2,`rgba(255,255,255,${a})`)});for(let i=0;i<4;i++){const x=((T*.5+i*200)%900)-50;circ(x,365,20,'rgba(255,230,120,.35)');man(x,380,['#d33','#e90','#36c','#3a7'][i])}},
+village(){BK.alp();gnd();rect(360,gy-110,40,110,'#e9e1d3');poly([[354,gy-110],[380,gy-190],[406,gy-110]],'#a34a3a');circ(380,gy-88,9,'#fff');g.strokeStyle='#222';g.lineWidth=1.5;g.beginPath();g.moveTo(380,gy-88);g.lineTo(380+Math.sin(T*.05)*6,gy-88-Math.cos(T*.05)*6);g.stroke();house(70,gy+10,90,60,'#b07a4a');house(190,gy+14,80,50,'#c59a64');house(470,gy+10,100,64,'#9c6a3e');house(610,gy+14,90,56,'#b88852');for(let i=0;i<4;i++)circ(120+Math.sin(T*.04+i)*6,gy-60-((T*.4+i*14)%50),5+i,'rgba(220,220,220,.5)');[30,330,430,740].forEach(x=>pine(x,gy+50,1.1));walk(gy+75,4)},
+stay(){BK[sc.bk]();gnd();rect(0,395,800,45,'#4f5565');for(let i=0;i<10;i++)rect(((i*90-T*2)%900+900)%900-50,415,50,4,'#ddd');
+rect(280,gy-190,240,190,'#c9b79a');rect(270,gy-200,260,14,'#8d4a3a');for(let r=0;r<3;r++)for(let c=0;c<5;c++)rect(295+c*44,gy-165+r*45,26,30,(r*5+c+(T>>5))%7?'#ffe38a':'#5a7aa0');rect(380,gy-45,40,45,'#6b4a2b');rect(370,gy-55,60,8,'#d3202f');rect(330,gy-238,140,30,'#223a5e');lab('🏨 HOTEL',400,gy-217);
+rect(560,gy-100,180,100,'#a8553a');for(let i=0;i<9;i++)rect(560+i*20,gy-100,10,16,'#fff');lab('🍽️ 餐廳 Restaurant',650,gy-110,12);rect(580,gy-70,50,35,'#ffd98a');rect(660,gy-70,50,35,'#ffd98a');for(let i=0;i<4;i++)circ(680+Math.sin(T*.05+i)*5,gy-110-((T*.5+i*10)%30),3+i,'rgba(255,255,255,.4)');[570,640,710].forEach((x,i)=>{ell(x,gy+25,16,5,'#6b4a2b');man(x,gy+22,['#d33','#36c','#3a7'][i])});
+rect(40,gy-95,190,95,'#3b7f4d');rect(40,gy-95,190,14,'#2a5f38');lab('🛒 超市 Supermarket',135,gy-84,12);rect(60,gy-65,150,45,'#bfe2ff');const cx=60+(T*.6%160);rect(cx,gy+8,26,14,'#999');circ(cx+4,gy+26,3,'#222');circ(cx+22,gy+26,3,'#222');
+[250,545].forEach(x=>{rect(x-2,gy-60,4,60,'#333');circ(x,gy-62,10,'rgba(255,230,120,.5)');circ(x,gy-62,4,'#ffe27a')});walk(gy+75,5)}};
+function lab(t,x,y,s){g.font='bold '+(s||18)+'px sans-serif';g.fillStyle='#fff';g.textAlign='center';g.fillText(t,x,y)}
+function frame(){if(!run)return;T++;g.clearRect(0,0,800,440);const c=sc.ty=='cave';if(!c)sky(sc.n);(DR[sc.ty]||DR.city)();if(!sc.n&&!c)birds();snow();requestAnimationFrame(frame)}
+/* ---------- audio ---------- */
+let AC,MG,mus=true,mk=0;
+function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.5;MG.connect(AC.destination);setInterval(tick,450)}if(AC.state=='suspended')AC.resume()}
+function tone(f,d,ty,v,t0){const o=AC.createOscillator(),a=AC.createGain(),t=AC.currentTime+(t0||0);o.type=ty;o.frequency.setValueAtTime(f,t);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.03);a.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(a);a.connect(MG);o.start(t);o.stop(t+d+.05);return o}
+const CH=[[220,261.63,329.63],[174.61,220,261.63],[196,261.63,329.63],[196,246.94,293.66]],PE=[523.25,587.33,659.25,783.99,880];
+function tick(){if(!mus||!AC||AC.state!='running')return;const c=CH[(mk>>3)%4];tone(c[mk%3]*2,.9,'sine',.12);if(mk%8==0)tone(c[0]/2,3.4,'triangle',.14);if(mk%2==0)tone(PE[(mk*3+(mk>>2))%5],.8,'triangle',.07,.05);mk++}
+function sfx(big){if(!AC)return;const o=tone(big?660:880,.12,'square',.07);o.frequency.exponentialRampToValueAtTime(big?1320:1320,AC.currentTime+.1);if(big)tone(990,.25,'sine',.08,.09)}
+function toggleMu(){mus=!mus;$('#mu').textContent=mus?'🎵':'🔇'}
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;ac();sfx(b.classList.contains('c'))},true);
+list();
+</script></body></html>
