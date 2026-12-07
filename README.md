@@ -1,0 +1,1 @@
+# claude-germany-swiss-trip
